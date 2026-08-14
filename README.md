@@ -1,6 +1,6 @@
-# DrawSync — Text-to-CAD Macro System
+# DrawSync
 
-A web-based system that converts text descriptions (structured DSL or natural language) into FreeCAD Python macros, runs them, and can reverse-engineer existing macros back into editable parameter text.
+A web-based system that keep and organize engineering design and converts text descriptions (structured DSL or natural language) into FreeCAD Python macros, runs them, and can reverse-engineer existing macros back into editable parameter text.
 
 ## Architecture
 

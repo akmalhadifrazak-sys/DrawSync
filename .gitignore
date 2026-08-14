@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+
+# Environment & secrets
+.env
+.env*/
+*.sqlite3
+
+# Binary/temp files
+*.xlsx
+*.png
+*.jpg
+*.jpeg
+/tmp/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+
+# PostgreSQL portable installation (19K+ files, too large for git)
+pg17_extract/
+
+# File storage (uploaded files, previews, conversions — runtime data)
+storage/
+
+# Database data
+data/
+
+# CAD tools (eDrawings, FreeCAD binaries — too large, install separately)
+tools/
+
+# Laravel frontend build output
+DrawSyncUI-Laravel/public/build/
+DrawSyncUI-Laravel/public/hot/
+
+# Vite cache
+.vite/

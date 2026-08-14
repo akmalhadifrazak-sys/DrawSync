@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DrawSync Engineering Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+        body { 
+            background-color: #ffffff; 
+            color: #1f2937; 
+            font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; 
+            -webkit-font-smoothing: antialiased;
+        }
+        pre, code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-size: 0.875rem; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f9fafb; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .ide-panel { border-right: 1px solid #e5e7eb; background: #ffffff; }
+        .toolbar { border-bottom: 1px solid #e5e7eb; background: #f9fafb; }
+        .canvas-bg { background-color: #f3f4f6; background-image: radial-gradient(#e5e7eb 1px, transparent 1px); background-size: 20px 20px; }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden text-gray-800 selection:bg-blue-100" x-data="drawsync()">
+
+    <!-- Top Navigation -->
+    <header class="bg-white border-b border-gray-200 px-5 py-3 flex justify-between items-center z-10 flex-shrink-0 shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="text-blue-600 flex items-center justify-center w-6 h-6"><i class="fas fa-cube text-xl"></i></div>
+            <h1 class="text-base font-semibold tracking-tight text-gray-900">DrawSync <span class="font-normal text-gray-500">Engineering Studio</span></h1>
+        </div>
+        <div class="text-xs flex items-center gap-2 font-medium" :class="serverOnline ? 'text-emerald-600' : 'text-red-600'">
+            <span class="w-2 h-2 rounded-full" :class="serverOnline ? 'bg-emerald-500' : 'bg-red-500'"></span>
+            <span x-text="serverOnline ? 'Engine Online' : 'Engine Offline'"></span>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex overflow-hidden bg-white">
+        
+        <!-- Left Panel: Parameters & Input -->
+        <div class="w-1/3 min-w-[380px] max-w-[450px] flex flex-col ide-panel relative z-10 shadow-sm">
+            
+            <div class="px-4 py-2.5 toolbar text-xs font-semibold uppercase tracking-wider text-gray-600 flex items-center gap-2">
+                <i class="fas fa-sliders-h"></i> Specifications
+            </div>
+
+            <!-- History -->
+            <div class="flex-1 overflow-y-auto p-5 space-y-5 bg-white" id="chat-container">
+                <template x-for="(msg, index) in messages" :key="index">
+                    <div class="flex flex-col text-sm">
+                        <span class="text-[10px] font-semibold tracking-wider uppercase mb-1" 
+                              :class="msg.role === 'user' ? 'text-blue-600' : 'text-gray-500'" 
+                              x-text="msg.role === 'user' ? 'Input' : 'System'"></span>
+                        <div class="text-gray-800 leading-relaxed bg-gray-50 p-3 rounded-md border border-gray-100" 
+                             :class="msg.role === 'user' ? 'border-l-2 border-l-blue-500' : 'border-l-2 border-l-gray-300'" 
+                             x-html="formatMessage(msg.content)"></div>
+                    </div>
+                </template>
+                
+                <!-- Loading Indicator -->
+                <div x-show="isProcessing" class="flex flex-col">
+                    <span class="text-[10px] text-gray-500 font-semibold tracking-wider uppercase mb-1">System</span>
+                    <div class="flex gap-2 items-center text-blue-600 text-sm bg-blue-50 p-3 rounded-md border border-blue-100 border-l-2 border-l-blue-500">
+                        <i class="fas fa-circle-notch fa-spin"></i> Processing model parameters...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="border-t border-gray-200 bg-white">
+                <div class="px-4 py-3 flex gap-2 overflow-x-auto border-b border-gray-100 scrollbar-hide bg-gray-50">
+                    <button @click="quickSend('M8 bolt length 30 mm')" class="whitespace-nowrap text-[11px] font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded px-3 py-1.5 transition-colors shadow-sm"><i class="fas fa-bolt text-gray-400 mr-1.5"></i> M8 Bolt</button>
+                    <button @click="quickSend('6204 bearing')" class="whitespace-nowrap text-[11px] font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded px-3 py-1.5 transition-colors shadow-sm"><i class="fas fa-circle-notch text-gray-400 mr-1.5"></i> 6204 Bearing</button>
+                    <button @click="quickSend('Create a base plate. Length: 200 mm. Width: 100 mm. Thickness: 5. Add one hole. Diameter: 20 mm.')" class="whitespace-nowrap text-[11px] font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded px-3 py-1.5 transition-colors shadow-sm"><i class="far fa-square text-gray-400 mr-1.5"></i> Plate + Hole</button>
+                </div>
+                <form @submit.prevent="sendMessage" class="relative p-3">
+                    <textarea x-model="inputText" @keydown.enter.prevent="sendMessage"
+                        class="w-full bg-white border border-gray-300 rounded-md px-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none shadow-inner"
+                        rows="2" placeholder="Define part specifications..."></textarea>
+                    <button type="submit" :disabled="!inputText.trim() || isProcessing"
+                        class="absolute right-5 bottom-5 w-8 h-8 rounded bg-blue-600 flex items-center justify-center text-white hover:bg-blue-700 disabled:opacity-50 transition-colors shadow-sm">
+                        <i class="fas fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Panel: Code Canvas -->
+        <div class="flex-1 flex flex-col bg-white">
+            <div class="px-5 py-2.5 toolbar flex justify-between items-center shadow-sm z-10">
+                <div class="flex items-center gap-2 text-sm text-gray-700 font-mono">
+                    <i class="fab fa-python text-blue-600"></i>
+                    <span x-text="currentMacroPath || 'generated_macro.py'"></span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button x-show="fcstdPath" @click="openFreeCAD" :disabled="openingFreeCAD"
+                            class="text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded disabled:opacity-50 px-4 py-1.5 transition-colors flex items-center gap-2 shadow-sm">
+                        <i class="fas fa-external-link-alt"></i>
+                        <span x-text="openingFreeCAD ? 'Launching...' : 'Open in FreeCAD'"></span>
+                    </button>
+                    <button @click="copyMacro" class="text-xs font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded px-4 py-1.5 transition-colors flex items-center gap-2 shadow-sm">
+                        <i class="fas fa-copy" :class="copied ? 'text-emerald-600' : 'text-gray-400'"></i>
+                        <span x-text="copied ? 'Copied' : 'Copy Code'"></span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex-1 overflow-auto canvas-bg p-6">
+                <div class="bg-white border border-gray-200 rounded-lg shadow-sm min-h-full">
+                    <pre class="p-6 m-0 text-sm leading-relaxed"><code class="text-gray-800" x-text="currentMacro || '# Awaiting specification input to generate code...' "></code></pre>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('drawsync', () => ({
+                inputText: '',
+                isProcessing: false,
+                messages: [
+                    { role: 'system', content: 'DrawSync Engine initialized. Awaiting part specifications.' }
+                ],
+                currentMacro: '',
+                currentMacroPath: '',
+                currentDocument: '',
+                fcstdPath: '',
+                copied: false,
+                openingFreeCAD: false,
+                serverOnline: true,
+
+                init() {
+                    const observer = new MutationObserver(() => {
+                        const chat = document.getElementById('chat-container');
+                        chat.scrollTop = chat.scrollHeight;
+                    });
+                    observer.observe(document.getElementById('chat-container'), { childList: true, subtree: true });
+                    
+                    fetch('/cad/example').catch(() => this.serverOnline = false);
+                },
+
+                formatMessage(text) {
+                    return text.replace(/\n/g, '<br>');
+                },
+
+                quickSend(text) {
+                    this.inputText = text;
+                    this.sendMessage();
+                },
+
+                async sendMessage() {
+                    const text = this.inputText.trim();
+                    if (!text || this.isProcessing) return;
+
+                    this.messages.push({ role: 'user', content: text });
+                    this.inputText = '';
+                    this.isProcessing = true;
+
+                    try {
+                        const response = await fetch('/cad/generate', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ text: text })
+                        });
+
+                        if (!response.ok) {
+                            const err = await response.json();
+                            throw new Error(err.detail || 'Generation failed');
+                        }
+
+                        const data = await response.json();
+                        
+                        this.currentMacro = data.macro;
+                        this.currentMacroPath = data.filename;
+                        this.currentDocument = data.dsl?.document_name || '';
+                        this.fcstdPath = data.fcstd_path ? data.fcstd_path.split('\\').pop().split('/').pop() : '';
+
+                        let reply = `Compilation successful: ${data.filename}\n`;
+                        if (data.executed) {
+                            reply += `Model generation complete.`;
+                        } else {
+                            reply += `Status: Code generated. Execution bypassed.`;
+                        }
+
+                        this.messages.push({ role: 'system', content: reply });
+
+                    } catch (error) {
+                        this.messages.push({ role: 'system', content: `[ERROR] ${error.message}` });
+                    } finally {
+                        this.isProcessing = false;
+                    }
+                },
+
+                async copyMacro() {
+                    if (!this.currentMacro) return;
+                    await navigator.clipboard.writeText(this.currentMacro);
+                    this.copied = true;
+                    setTimeout(() => this.copied = false, 2000);
+                },
+
+                async openFreeCAD() {
+                    if (!this.fcstdPath) return;
+                    this.openingFreeCAD = true;
+                    try {
+                        const resp = await fetch('/cad/open-freecad', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ filename: this.fcstdPath })
+                        });
+                        const data = await resp.json();
+                        if (!resp.ok) {
+                            throw new Error(data.detail || 'Failed to open FreeCAD');
+                        }
+                        this.messages.push({ role: 'system', content: `[INFO] ${data.message}` });
+                    } catch (err) {
+                        this.messages.push({ role: 'system', content: `[ERROR] Could not open FreeCAD: ${err.message}` });
+                    } finally {
+                        this.openingFreeCAD = false;
+                    }
+                },
+
+            }));
+        });
+    </script>
+</body>
+</html>

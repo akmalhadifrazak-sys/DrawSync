@@ -1,0 +1,249 @@
+/* ═══ DrawSync Design System ═══ */
+/* Data & Analysis Design System — numbers-first, chart-optimized colors */
+/* Precision & Density structure for spacing/radius/motion */
+
+:root {
+    /* Color primitives — cool slate foundation for analytical UIs */
+    --foreground: #0F172A;       /* slate-900 — primary text */
+    --secondary: #475569;        /* slate-600 — supporting text */
+    --muted: #94A3B8;            /* slate-400 — metadata */
+    --faint: #E2E8F0;            /* slate-200 — disabled/borders */
+    --border: rgba(0, 0, 0, 0.08);
+    --border-soft: rgba(0, 0, 0, 0.04);
+    --accent: #2563EB;           /* blue-600 — primary action */
+    --accent-light: #3B82F6;     /* blue-500 */
+    --accent-glow: rgba(37, 99, 235, 0.12);
+    --surface: #FFFFFF;
+    --surface-raised: #FFFFFF;
+    --surface-inset: #F8FAFC;    /* slate-50 — inputs, table headers */
+    --canvas: #F1F5F9;           /* slate-100 — app background */
+    --success: #059669;
+    --warning: #D97706;
+    --danger: #DC2626;
+
+    /* Data series — chart-optimized, distinct categorical colors */
+    --data-1: #2563EB;  /* blue-600 */
+    --data-2: #0891B2;  /* cyan-600 */
+    --data-3: #7C3AED;  /* violet-600 */
+    --data-4: #D97706;  /* amber-600 */
+    --data-5: #059669;  /* emerald-600 */
+    --data-6: #DC2626;  /* rose-600 */
+    --data-1-soft: rgba(37, 99, 235, 0.08);
+    --data-2-soft: rgba(8, 145, 178, 0.08);
+    --data-3-soft: rgba(124, 58, 237, 0.08);
+    --data-4-soft: rgba(217, 119, 6, 0.08);
+    --data-5-soft: rgba(5, 150, 105, 0.08);
+    --data-6-soft: rgba(220, 38, 38, 0.08);
+
+    /* Spacing — 4px base, scale: 4, 8, 12, 16, 24, 32 */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+
+    /* Radius — sharp, technical: 4px, 6px, 8px */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+
+    /* Depth: borders-only (clean, technical, dense tools) */
+    --shadow-raise: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.04);
+
+    /* Motion — fast, purposeful */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+    /* Dark sidebar tokens */
+    --ds-bg: #0A0E1A;
+    --ds-surface: #0F1623;
+    --ds-accent: #3B82F6;
+    --ds-accent-glow: rgba(59, 130, 246, 0.15);
+    --ds-border: rgba(255, 255, 255, 0.06);
+}
+
+/* Data series color utilities */
+.data-1 { color: var(--data-1); }
+.data-2 { color: var(--data-2); }
+.data-3 { color: var(--data-3); }
+.data-4 { color: var(--data-4); }
+.data-5 { color: var(--data-5); }
+.data-6 { color: var(--data-6); }
+.bg-data-1 { background-color: var(--data-1); }
+.bg-data-2 { background-color: var(--data-2); }
+.bg-data-3 { background-color: var(--data-3); }
+.bg-data-4 { background-color: var(--data-4); }
+.bg-data-5 { background-color: var(--data-5); }
+.bg-data-6 { background-color: var(--data-6); }
+.bg-data-1-soft { background-color: var(--data-1-soft); }
+.bg-data-2-soft { background-color: var(--data-2-soft); }
+.bg-data-3-soft { background-color: var(--data-3-soft); }
+.bg-data-4-soft { background-color: var(--data-4-soft); }
+.bg-data-5-soft { background-color: var(--data-5-soft); }
+.bg-data-6-soft { background-color: var(--data-6-soft); }
+
+body {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--canvas);
+    color: var(--foreground);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* 4-level text hierarchy: primary / secondary / muted / faint */
+.text-primary { color: var(--foreground); }
+.text-secondary { color: var(--secondary); }
+.text-muted { color: var(--muted); }
+.text-faint { color: var(--faint); }
+
+/* Tabular numbers for all dynamic data */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+table { font-variant-numeric: tabular-nums; }
+
+/* Text wrapping polish */
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+
+pre, code, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+/* Refined scrollbar — minimal, technical */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* CAD Canvas background */
+.canvas-bg {
+    background-color: #F1F5F9;
+    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+/* Sidebar nav items — subtle layering */
+.nav-item {
+    transition: all 0.15s var(--ease-out);
+    position: relative;
+}
+.nav-item.active {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(59, 130, 246, 0.04));
+    color: #FFFFFF;
+    padding-left: 0.75rem;
+}
+.nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 3px; height: 60%;
+    background: #3B82F6;
+    border-radius: 0 999px 999px 0;
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
+}
+.nav-item:not(.active):hover {
+    background-color: rgba(255, 255, 255, 0.04);
+    color: #E2E8F0;
+}
+
+/* Glass surface utility */
+.glass {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+.glass-dark {
+    background: rgba(15, 22, 35, 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* Card — borders-only, no shadow, 6px radius, 12px padding */
+.ds-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: border-color 0.15s var(--ease-out);
+}
+.ds-card:hover {
+    border-color: rgba(0, 0, 0, 0.12);
+}
+
+/* Subtle glow for accent elements */
+.ds-glow {
+    box-shadow: 0 0 20px -4px rgba(59, 130, 246, 0.25);
+}
+
+/* Input — slightly darker than surroundings, inset feel */
+.ds-input {
+    transition: border-color 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
+}
+.ds-input:focus {
+    border-color: var(--accent-light);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+    outline: none;
+}
+
+/* Press feedback — tactile confirmation */
+button:active:not(:disabled) {
+    transform: scale(0.97);
+}
+button {
+    transition: transform 0.1s var(--ease-out), background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+[x-cloak] { display: none !important; }
+
+/* Force three-cad-viewer root body to fill container only */
+#cv-container .tcv_cad_body { width: 100% !important; height: 100% !important; }
+
+/* ─── Mayo-style Measure Panel ─── */
+.cv-measure-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #268BD2;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.cv-measure-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+.cv-measure-table th {
+    text-align: left;
+    padding: 3px 6px 3px 0;
+    color: #64748b;
+    font-weight: 500;
+    white-space: nowrap;
+    border-bottom: 1px solid #f1f5f9;
+}
+.cv-measure-table td {
+    padding: 3px 0 3px 6px;
+    color: #1e293b;
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    text-align: right;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+/* Hide three-cad-viewer built-in measurement panels */
+#tcv_distance_measurement_panel,
+#tcv_properties_measurement_panel {
+    display: none !important;
+}
